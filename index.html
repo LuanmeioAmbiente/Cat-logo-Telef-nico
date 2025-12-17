@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Catálogo Telefônico - Secretaria Meio Ambiente</title>
+  <link rel="stylesheet" href="ListaTelStyle.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Catálogo Telefônico</h1>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Pesquisar..." onkeyup="filterTable()" />
+      <label for="entries">Mostrar</label>
+      <select id="entries" onchange="updateTable()">
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+      <span>entradas</span>
+    </div>
+
+    <button onclick="openAddModal()" style="padding: 10px 16px; margin-top: 10px; border-radius: 8px; background: #2a7f62; color: white; border: none;">+ Novo Registro</button>
+
+    <table id="phoneTable">
+      <thead>
+        <tr>
+          <th>Ramal</th>
+          <th>Telefone de Contato</th>
+          <th>Nome do Responsável</th>
+          <th>Setor</th>
+          <th>Grupo</th>
+          <th>O que faz</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- Dados inseridos via JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const data = [
+      ["2700", "3233-5078 ou (37) 3233-5600", "Karina e Luan", "Recepção", "Secretaria Meio Ambiente", "Atende e transfere ligações, recebe documentos e tramita eles"],
+      ["2701", "", "Elizangela", "Compras - Veredas", "Secretaria Meio Ambiente", ""],
+      ["2703", "37 9 9972-3192", "Thais, Fernanda Araujo, Andre", "Fiscalização", "Secretaria Meio Ambiente", ""],
+      ["2704", "", "Mahayana, Jessica e Verônica", "Agronegócio - INCRA", "Secretaria Meio Ambiente", ""],
+      ["2707", "", "Bruna e Fiama", "Resíduos Sólidos", "Secretaria Meio Ambiente", "Descarte de moveis"],
+      ["2706", "", "Ana Paula, Zá, Elaine, e Fernanda Barbosa", "Corte e Poda - Veredas", "Secretaria Meio Ambiente", ""],
+      ["2705", "", "Raphaela", "Licenciamento Ambiental", "Secretaria Meio Ambiente", "Alvará"],
+      ["2708", "", "Renato e Antônio", "Diretoria - Assessoria", "Secretaria Meio Ambiente", ""],
+      ["2709", "", "Graziele e Juliana, Veterinários: Iago e Naiara", "Serviço de Inspeção Municipal - S.I.M", "Secretaria Meio Ambiente", ""],
+      ["2710", "", "Zé e Elisabethe", "Almoxarifado", "Secretaria Meio Ambiente", ""],
+      ["2720", "32335881", "Recepção do CCP", "CCP", "Secretaria Meio Ambiente", "Assuntos sobre animais"],
+      ["2721", "", "Luiz e Fernanda Juliana", "Educação Ambiental e Sustentabilidade", "Secretaria Meio Ambiente", ""],
+      ["", "32362230", "Policia", "Policia Meio Ambiente", "Secretaria Meio Ambiente", ""],
+      ["2711", "", "Recepção", "Recepção Veredas", "Secretaria Meio Ambiente", "Corte e Poda"],
+      ["", "37 9 99359797", "Max", "FLOCS (Óleo usado)", "Águas de Pará de Minas", "Ligar quando estiver cheio de óleo usado"],
+      ["", "35 999467360", "Flavia", "Águas de Pará de Minas", "Águas de Pará de Minas", "Ligar quando acabar os limpos"],
+    ];
+
+    const tableBody = document.getElementById('tableBody');
+    const entriesSelect = document.getElementById('entries');
+    let editingIndex = null;
+
+    function loadTable(limit = 25) {
+      tableBody.innerHTML = '';
+      data.slice(0, limit).forEach((row, index) => {
+        const tr = document.createElement('tr');
+        row.forEach((cell, i) => {
+          const td = document.createElement('td');
+          td.textContent = cell;
+          if (i === 2) {
+            td.style.cursor = "pointer";
+            td.style.color = "#2a7f62";
+            td.onclick = () => openModal(data[index], index);
+          }
+          tr.appendChild(td);
+        });
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function filterTable() {
+      const input = document.getElementById("searchInput").value.toLowerCase();
+      const rows = tableBody.getElementsByTagName("tr");
+      for (let row of rows) {
+        let show = false;
+        for (let cell of row.getElementsByTagName("td")) {
+          if (cell.textContent.toLowerCase().includes(input)) {
+            show = true;
+            break;
+          }
+        }
+        row.style.display = show ? "" : "none";
+      }
+    }
+
+    function updateTable() {
+      const limit = parseInt(entriesSelect.value);
+      loadTable(limit);
+      filterTable();
+    }
+
+    window.onload = () => {
+      loadTable(25);
+    };
+
+    function openModal(data = null, index = null) {
+      document.getElementById("modal").classList.remove("hidden");
+      document.getElementById("modal-title").textContent = data ? "Editar Registro" : "Novo Registro";
+      editingIndex = index;
+
+      // Preencher campos
+      document.getElementById("modal-ramal").value = data?.[0] || "";
+      document.getElementById("modal-telefone").value = data?.[1] || "";
+      document.getElementById("modal-responsavel").value = data?.[2] || "";
+      document.getElementById("modal-setor").value = data?.[3] || "";
+      document.getElementById("modal-grupo").value = data?.[4] || "";
+      document.getElementById("modal-desc").value = data?.[5] || "";
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.add("hidden");
+    }
+
+    function openAddModal() {
+      openModal();
+    }
+
+    function saveModal() {
+      const ramal = document.getElementById("modal-ramal").value.trim();
+      const tel = document.getElementById("modal-telefone").value.trim();
+      const nome = document.getElementById("modal-responsavel").value.trim();
+      const setor = document.getElementById("modal-setor").value.trim();
+      const grupo = document.getElementById("modal-grupo").value.trim();
+      const desc = document.getElementById("modal-desc").value.trim();
+
+      if (!ramal || !nome) {
+        alert("Campos obrigatórios: Ramal e Responsável");
+        return;
+      }
+
+      const registro = [ramal, tel, nome, setor, grupo, desc];
+
+      if (editingIndex !== null) {
+        data[editingIndex] = registro;
+        // Simulação de PUT
+        fetch("/api/editar-registro", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ index: editingIndex, data: registro }),
+        });
+      } else {
+        data.push(registro);
+        // Simulação de POST
+        fetch("/api/adicionar-registro", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(registro),
+        });
+      }
+
+      closeModal();
+      updateTable();
+    }
+  </script>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-title">Detalhes do Registro</h2>
+      <form id="modal-form">
+        <label>Ramal</label>
+        <input type="text" id="modal-ramal" required />
+        
+        <label>Telefone</label>
+        <input type="text" id="modal-telefone" />
+
+        <label>Responsável</label>
+        <input type="text" id="modal-responsavel" required />
+
+        <label>Setor</label>
+        <input type="text" id="modal-setor" />
+
+        <label>Grupo</label>
+        <input type="text" id="modal-grupo" />
+
+        <label>Descrição</label>
+        <textarea id="modal-desc"></textarea>
+
+        <div class="modal-actions">
+          <button type="button" onclick="saveModal()">Salvar</button>
+          <button type="button" onclick="closeModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
